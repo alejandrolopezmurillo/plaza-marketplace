@@ -47,7 +47,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </div>
         )) : <p>Sin ventas todavía.</p>)}
         {tab === "categorias" && [...categories, null].map((c) => (
-          <ActionForm key={c?.id ?? "nueva"} action={categoryAction} className={row}>
+          <ActionForm key={c?.id ?? "nueva"} action={categoryAction} className={row} resetOnOk={!c}>
             {c && <input type="hidden" name="id" value={c.id} />}
             <input name="icon" aria-label="Icono" defaultValue={c?.icon ?? "📦"} required className="field !w-20" />
             <input name="name" aria-label={c ? "Nombre de la categoría" : "Nueva categoría"} placeholder="Nueva categoría" defaultValue={c?.name} required className="field !w-auto flex-1" />

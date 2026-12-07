@@ -81,3 +81,19 @@ test("login no redirige fuera del sitio y limita intentos", async ({ page }) => 
   }
   await expect(page.locator("form [role=alert]")).toContainText("Correo o contraseña incorrectos");
 });
+
+test("un error no borra el formulario y una foto grande se avisa", async ({ page }) => {
+  await login(page, "vendedor");
+  await page.goto("/vender/nuevo");
+  await page.getByLabel("Título").fill("Mesa de centro");
+  await page.getByLabel("Descripción").fill("Mesa de madera para la sala");
+  await page.getByLabel("Precio (COP)").fill("50000");
+  await page.getByLabel("Precio anterior").fill("40000");
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.locator("form [role=alert]")).toContainText("precio anterior");
+  await expect(page.getByLabel("Título")).toHaveValue("Mesa de centro");
+
+  await page.getByLabel("Fotos").setInputFiles({ name: "g.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(3 * 1024 * 1024) });
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.locator("form [role=alert]")).toContainText("2 MB");
+});

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { registerSchema } from "../lib/validation";
 import { assertActor } from "./authz";
 import { db } from "./db";
+import { hitRateLimit } from "./rate-limit";
 import { AppError } from "./errors";
 
 const COST = 12;
@@ -19,6 +20,15 @@ export async function verifyCredentials(email: string, password: string) {
   const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !valid || user.suspended) return null;
   return { id: user.id, name: user.name, email: user.email, role: user.role };
+}
+
+/** Cada intento cuenta antes de comprobar (así una ráfaga no lo esquiva); un ingreso correcto borra la cuenta. */
+export async function loginWithLimit(email: string, password: string) {
+  const key = `login:${email.trim().toLowerCase()}`;
+  if (await hitRateLimit(key, 5, 15 * 60_000)) return null;
+  const user = await verifyCredentials(email, password);
+  if (user) await db.rateLimit.deleteMany({ where: { key } });
+  return user;
 }
 
 export async function becomeSeller(actor: { id: string }) {

@@ -5,14 +5,13 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Role } from "../generated/prisma/client";
 import { findActor } from "./authz";
-import { hitRateLimit } from "./rate-limit";
-import { verifyCredentials } from "./users";
+import { loginWithLimit } from "./users";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
   pages: { signIn: "/ingresar" },
   // Una contraseña equivocada es normal: no llena el registro de errores.
-  logger: { error: (error) => error.name !== "CredentialsSignin" && console.error(error) },
+  logger: { error: (error) => (error as { type?: string }).type !== "CredentialsSignin" && console.error(error) },
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
@@ -20,8 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         const email = String(credentials?.email ?? "").trim().toLowerCase().slice(0, 120);
         const password = String(credentials?.password ?? "").slice(0, 200);
-        if (await hitRateLimit(`login:${email}`, 5, 15 * 60_000)) return null;
-        return verifyCredentials(email, password);
+        return loginWithLimit(email, password);
       },
     }),
   ],

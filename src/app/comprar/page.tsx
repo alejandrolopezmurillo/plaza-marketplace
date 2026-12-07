@@ -27,6 +27,7 @@ export default async function Checkout() {
           <label className="flex gap-2"><input type="radio" name="method" value="PRUEBA_CONTRAENTREGA" />Contra entrega de prueba</label>
         </fieldset>
         <p className="flex justify-between border-t border-ink/10 pt-3 text-xl font-black tabular-nums"><span>Total</span>{formatCOP(total)}</p>
+        <input type="hidden" name="total" value={total} />
         <button className="btn w-full">Confirmar compra</button>
       </ActionForm>
     </div>

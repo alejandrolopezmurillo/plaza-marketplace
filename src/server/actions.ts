@@ -8,7 +8,7 @@ import { ZodError } from "zod";
 import { safeCallback } from "../lib/validation";
 import * as admin from "./admin";
 import { requireActor, signIn, signOut } from "./auth";
-import { setCartItem } from "./cart";
+import { addToCart, setCartItem } from "./cart";
 import { AppError } from "./errors";
 import { checkout } from "./orders";
 import { hitRateLimit } from "./rate-limit";
@@ -67,7 +67,8 @@ export async function becomeSellerAction() {
 export async function cartAction(_: FormState, form: FormData) {
   return run(async () => {
     const actor = await requireActor();
-    await setCartItem(actor, str(form, "productId"), Number(str(form, "quantity")));
+    const change = str(form, "mode") === "add" ? addToCart : setCartItem;
+    await change(actor, str(form, "productId"), Number(str(form, "quantity") || NaN));
     revalidatePath("/", "layout");
     return { ok: "Carrito actualizado." };
   });
@@ -76,7 +77,12 @@ export async function cartAction(_: FormState, form: FormData) {
 export async function checkoutAction(_: FormState, form: FormData) {
   return run(async () => {
     const actor = await requireActor();
-    await checkout(actor, Object.fromEntries(form), str(form, "method"));
+    try {
+      await checkout(actor, Object.fromEntries(form), str(form, "method"), Number(str(form, "total") || NaN));
+    } catch (error) {
+      revalidatePath("/comprar");
+      throw error;
+    }
     revalidatePath("/", "layout");
     redirect("/compras?nueva=1");
   });

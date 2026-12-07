@@ -24,6 +24,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     return (
       <ActionForm action={cartAction} className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="productId" value={id} />
+        <input type="hidden" name="mode" value="add" />
         <label className="w-24"><span className="label">Cantidad</span><input name="quantity" type="number" min={1} max={product.stock} defaultValue={1} required className="field" /></label>
         <button className="btn flex-1">Agregar al carrito</button>
       </ActionForm>

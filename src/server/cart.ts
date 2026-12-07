@@ -20,6 +20,14 @@ export async function setCartItem(actor: { id: string }, productId: string, quan
   await db.cartItem.upsert({ where: key, create: { userId: user.id, productId, quantity: qty }, update: { quantity: qty } });
 }
 
+/** Suma unidades a las que ya están en el carrito. */
+export async function addToCart(actor: { id: string }, productId: string, quantity: number) {
+  const user = await assertActor(actor.id, "BUYER", "SELLER");
+  const extra = quantitySchema.min(1, "La cantidad es demasiado baja.").parse(quantity);
+  const current = await db.cartItem.findUnique({ where: { userId_productId: { userId: user.id, productId } } });
+  await setCartItem(user, productId, (current?.quantity ?? 0) + extra);
+}
+
 export async function getCart(actor: { id: string }) {
   const user = await assertActor(actor.id, "BUYER", "SELLER");
   const items = await db.cartItem.findMany({

@@ -27,7 +27,7 @@ export default async function Cart() {
               </div>
               <ActionForm action={cartAction} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="productId" value={product.id} />
-                <input key={quantity} aria-label={`Cantidad de ${product.title}`} name="quantity" type="number" min={1} defaultValue={quantity} className="field !w-20" />
+                <input key={quantity} aria-label={`Cantidad de ${product.title}`} name="quantity" type="number" min={1} required defaultValue={quantity} className="field !w-20" />
                 <button className="btn-ghost">Actualizar</button>
               </ActionForm>
               <ActionForm action={cartAction}>
