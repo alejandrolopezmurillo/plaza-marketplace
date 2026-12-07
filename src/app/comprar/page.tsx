@@ -9,8 +9,8 @@ export const metadata = { title: "Finalizar compra" };
 
 export default async function Checkout() {
   const actor = await requireActor("BUYER", "SELLER");
-  const { items, total } = await getCart(actor);
-  if (!items.length) redirect("/carrito");
+  const { items, total, blocked } = await getCart(actor);
+  if (!items.length || blocked) redirect("/carrito");
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="mb-4 text-2xl font-black">Finalizar compra</h1>

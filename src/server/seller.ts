@@ -3,7 +3,7 @@ import { normalize, productSchema } from "../lib/validation";
 import { assertActor, assertOwner } from "./authz";
 import { db } from "./db";
 import { AppError, ForbiddenError } from "./errors";
-import { checkImage, MAX_IMAGES, saveImage } from "./uploads";
+import { checkImage, deleteImages, MAX_IMAGES, saveImage } from "./uploads";
 
 async function prepare(input: unknown, files: File[]) {
   const data = productSchema.parse(input);
@@ -38,7 +38,10 @@ export async function createProduct(actor: { id: string }, input: unknown, files
 export async function updateProduct(actor: { id: string }, productId: string, input: unknown, files: File[]) {
   await ownProduct(actor, productId);
   const { data, images } = await prepare(input, files);
-  return db.product.update({ where: { id: productId }, data: { ...data, images: images.length ? { deleteMany: {}, create: images } : undefined } });
+  const old = images.length ? await db.productImage.findMany({ where: { productId } }) : [];
+  const product = await db.product.update({ where: { id: productId }, data: { ...data, images: images.length ? { deleteMany: {}, create: images } : undefined } });
+  await deleteImages(old.map((image) => image.url));
+  return product;
 }
 
 export async function setOwnStatus(actor: { id: string }, productId: string, status: ProductStatus) {

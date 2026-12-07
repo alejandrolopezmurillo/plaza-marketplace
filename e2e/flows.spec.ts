@@ -35,7 +35,7 @@ test("publicar, comprar, vender y moderar", async ({ page }) => {
   await page.getByLabel("Título").fill(title);
   await page.getByLabel("Descripción").fill("Florero de cerámica para la prueba");
   await page.getByLabel("Precio (COP)").fill("45000");
-  await page.getByLabel("Fotos").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpEqQAAAABJRU5ErkJggg==", "base64") });
+  await page.getByLabel("Fotos").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWOIsr8QZX+BAUIBACWyBaXL1KtiAAAAAElFTkSuQmCC", "base64") });
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
@@ -96,4 +96,12 @@ test("un error no borra el formulario y una foto grande se avisa", async ({ page
   await page.getByLabel("Fotos").setInputFiles({ name: "g.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(3 * 1024 * 1024) });
   await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.locator("form [role=alert]")).toContainText("2 MB");
+});
+
+test("al ingresar vuelve a la página que se pedía", async ({ page }) => {
+  await page.goto("/compras");
+  await page.getByLabel("Correo").fill("comprador@plaza.test");
+  await page.getByLabel("Contraseña").fill("Plaza-demo-2026");
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await expect(page).toHaveURL("http://localhost:3100/compras");
 });

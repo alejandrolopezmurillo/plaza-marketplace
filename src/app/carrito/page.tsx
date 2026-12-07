@@ -9,21 +9,19 @@ import { getCart } from "@/server/cart";
 export const metadata = { title: "Carrito" };
 
 export default async function Cart() {
-  const { items, total } = await getCart(await requireActor("BUYER", "SELLER"));
+  const { items, total, blocked } = await getCart(await requireActor("BUYER", "SELLER"));
   if (!items.length) return <div className="card text-center"><h1 className="text-2xl font-black">Tu carrito está vacío</h1><Link href="/buscar" className="btn mt-4">Explorar productos</Link></div>;
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
       <section className="space-y-3">
         <h1 className="text-2xl font-black">Carrito</h1>
-        {items.map(({ product, quantity }) => {
-          const unavailable = product.status !== "ACTIVE" || product.seller.suspended || product.stock < quantity;
-          return (
+        {items.map(({ product, quantity, problem }) => (
             <article key={product.id} className="card flex flex-wrap items-center gap-4">
               <ProductImage url={product.images[0]?.url} alt="" className="w-20 rounded-xl" />
               <div className="min-w-40 flex-1">
                 <h2 className="font-bold">{product.title}</h2>
                 <p className="tabular-nums">{formatCOP(product.price)}</p>
-                {unavailable && <p className="text-sm font-semibold text-red-700">No disponible en esa cantidad.</p>}
+                {problem && <p className="text-sm font-semibold text-red-700">{problem}</p>}
               </div>
               <ActionForm action={cartAction} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="productId" value={product.id} />
@@ -35,13 +33,16 @@ export default async function Cart() {
                 <button className="btn-ghost">Quitar</button>
               </ActionForm>
             </article>
-          );
-        })}
+        ))}
       </section>
       <aside className="card h-fit">
         <h2 className="font-black">Resumen</h2>
         <p className="my-3 flex justify-between text-xl font-black tabular-nums"><span>Total</span>{formatCOP(total)}</p>
-        <Link href="/comprar" className="btn w-full">Continuar compra</Link>
+        {blocked ? (
+          <p className="text-sm font-semibold text-red-700">Revisa los productos marcados para continuar. El total no los incluye.</p>
+        ) : (
+          <Link href="/comprar" className="btn w-full">Continuar compra</Link>
+        )}
       </aside>
     </div>
   );

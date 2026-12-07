@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import { AppError } from "./errors";
 
 export const MAX_BYTES = 2 * 1024 * 1024;
@@ -15,12 +16,20 @@ function detect(bytes: Buffer): "jpg" | "png" | "webp" | null {
   return null;
 }
 
+/** Valida y vuelve a codificar: la copia que se guarda no lleva EXIF ni ubicación. */
 export async function checkImage(file: File) {
   if (file.size > MAX_BYTES) throw new AppError("Cada foto debe pesar máximo 2 MB.");
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const ext = detect(bytes);
-  if (!ext) throw new AppError("Solo se aceptan fotos JPG, PNG o WebP.");
-  return { bytes, ext };
+  const original = Buffer.from(await file.arrayBuffer());
+  const invalid = new AppError("Solo se aceptan fotos JPG, PNG o WebP.");
+  const ext = detect(original);
+  if (!ext) throw invalid;
+  try {
+    // rotate() aplica la orientación antes de que se pierdan los metadatos.
+    const bytes = await sharp(original, { limitInputPixels: 40_000_000 }).rotate().toFormat(ext === "jpg" ? "jpeg" : ext).toBuffer();
+    return { bytes, ext };
+  } catch {
+    throw invalid;
+  }
 }
 
 export async function saveImage(file: File): Promise<string> {
@@ -29,4 +38,13 @@ export async function saveImage(file: File): Promise<string> {
   await mkdir(uploadDir(), { recursive: true });
   await writeFile(path.join(/*turbopackIgnore: true*/ uploadDir(), name), bytes);
   return `/fotos/${name}`;
+}
+
+/** Borra fotos subidas; las ilustraciones de ejemplo no se tocan. */
+export async function deleteImages(urls: string[]) {
+  for (const url of urls.filter((u) => u.startsWith("/fotos/"))) {
+    await unlink(path.join(/*turbopackIgnore: true*/ uploadDir(), path.basename(url))).catch((error) => {
+      if (error.code !== "ENOENT") console.error(error);
+    });
+  }
 }

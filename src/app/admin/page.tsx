@@ -35,8 +35,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {tab === "publicaciones" && products.map((p) => (
           <div key={p.id} className={row}>
             <p className="min-w-52 flex-1"><strong>{p.title}</strong><br /><span className="text-sm text-muted">{p.seller.name} · {formatCOP(p.price)}</span></p>
-            <span className="badge">{p.status === "ACTIVE" ? "Activa" : "Pausada"}</span>
-            <ActionForm action={moderateAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="value" value={p.status === "ACTIVE" ? "1" : "0"} /><button className="btn-ghost">{p.status === "ACTIVE" ? "Pausar" : "Reactivar"}</button></ActionForm>
+            <span className="badge">{p.pausedByAdmin ? "Pausada por administración" : p.status === "ACTIVE" ? "Activa" : "Pausada por el vendedor"}</span>
+            <ActionForm action={moderateAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="value" value={p.pausedByAdmin ? "0" : "1"} /><button className="btn-ghost">{p.pausedByAdmin ? "Quitar pausa" : "Pausar"}</button></ActionForm>
           </div>
         ))}
         {tab === "ventas" && (sales.length ? sales.map((s) => (

@@ -30,11 +30,21 @@ export async function addToCart(actor: { id: string }, productId: string, quanti
 
 export async function getCart(actor: { id: string }) {
   const user = await assertActor(actor.id, "BUYER", "SELLER");
-  const items = await db.cartItem.findMany({
+  const rows = await db.cartItem.findMany({
     where: { userId: user.id },
     include: { product: { include: { ...cardInclude, seller: { select: { suspended: true } } } } },
     orderBy: { productId: "asc" },
   });
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  return { items, total };
+  const items = rows.map((item) => ({ ...item, problem: problemWith(item.product, item.quantity) }));
+  const total = items.reduce((sum, item) => sum + (item.problem ? 0 : item.product.price * item.quantity), 0);
+  return { items, total, blocked: items.some((item) => item.problem) };
+}
+
+type CartProduct = { status: string; pausedByAdmin: boolean; stock: number; seller: { suspended: boolean } };
+
+function problemWith(product: CartProduct, quantity: number): string | null {
+  if (product.status !== "ACTIVE" || product.pausedByAdmin || product.seller.suspended) return "Este producto ya no está disponible. Quítalo para continuar.";
+  if (product.stock === 0) return "Se agotó. Quítalo para continuar.";
+  if (product.stock < quantity) return `Solo ${product.stock === 1 ? "queda 1" : `quedan ${product.stock}`}. Ajusta la cantidad.`;
+  return null;
 }

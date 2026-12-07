@@ -27,9 +27,10 @@ Contraseña de las tres: `Plaza-demo-2026`
 - Contraseñas con bcrypt (coste 12); sesión en cookie `httpOnly` de 8 horas.
 - Rol y suspensión se releen de la base en cada operación (`src/server/authz.ts`).
 - Permisos y propiedad se comprueban en los servicios de `src/server/`, no en la interfaz.
+- Las fotos se vuelven a codificar al subirlas, sin metadatos ni ubicación.
 - Validación con Zod, límite de intentos, CSP con nonce y fotos verificadas por contenido.
 
-Límites de la demo: el bloqueo por intentos es por correo (alguien podría bloquear una cuenta ajena 15 minutos), no hay verificación de correo ni recuperación de contraseña, y SQLite no está pensado para producción.
+Límites de la demo: el bloqueo por intentos es por correo (alguien podría bloquear una cuenta ajena 15 minutos), sin un proxy de confianza (`TRUST_PROXY=1`) el tope de registros es general (50 por hora), no hay verificación de correo ni recuperación de contraseña, y SQLite no está pensado para producción.
 
 ## Pruebas
 

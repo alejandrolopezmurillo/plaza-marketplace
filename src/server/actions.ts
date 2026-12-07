@@ -13,7 +13,7 @@ import { AppError } from "./errors";
 import { checkout } from "./orders";
 import { hitRateLimit } from "./rate-limit";
 import * as seller from "./seller";
-import { becomeSeller, registerUser } from "./users";
+import { becomeSeller, registerUser, registrationLimit } from "./users";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -47,9 +47,8 @@ export async function loginAction(_: FormState, form: FormData) {
 
 export async function registerAction(_: FormState, form: FormData) {
   return run(async () => {
-    const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] ?? "local";
-    if (await hitRateLimit(`register:${ip}`, 10, 60 * 60_000)) throw new AppError("Demasiados registros. Inténtalo más tarde.");
-    await registerUser({ name: str(form, "name"), email: str(form, "email"), password: str(form, "password") });
+    const limit = registrationLimit((await headers()).get("x-forwarded-for"), process.env.TRUST_PROXY === "1");
+    await registerUser({ name: str(form, "name"), email: str(form, "email"), password: str(form, "password") }, limit);
     await login(form);
   });
 }

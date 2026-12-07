@@ -8,8 +8,19 @@ import { AppError } from "./errors";
 const COST = 12;
 const DUMMY_HASH = bcrypt.hashSync("plaza-relleno-sin-uso", COST);
 
-export async function registerUser(input: unknown) {
+/**
+ * X-Forwarded-For lo puede inventar el cliente: solo se usa detrás de un proxy propio (TRUST_PROXY=1),
+ * y entonces vale el último valor, que es el que añade ese proxy. Sin él hay un tope general.
+ */
+export function registrationLimit(forwardedFor: string | null, trustProxy: boolean) {
+  const ip = trustProxy ? forwardedFor?.split(",").at(-1)?.trim() : undefined;
+  return ip ? { key: `register:${ip}`, max: 10 } : { key: "register:general", max: 50 };
+}
+
+export async function registerUser(input: unknown, limit?: { key: string; max: number }) {
   const { name, email, password } = registerSchema.parse(input);
+  // Se cuenta tras validar: equivocarse al escribir no gasta intentos.
+  if (limit && (await hitRateLimit(limit.key, limit.max, 60 * 60_000))) throw new AppError("Demasiados registros. Inténtalo más tarde.");
   if (await db.user.findUnique({ where: { email } })) throw new AppError("Ya existe una cuenta con ese correo.");
   return db.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, COST) }, select: { id: true } });
 }

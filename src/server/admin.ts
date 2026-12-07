@@ -15,8 +15,8 @@ export async function setSuspended(actor: { id: string }, userId: string, suspen
 
 export async function setProductPaused(actor: { id: string }, productId: string, paused: boolean) {
   const admin = await asAdmin(actor);
-  const product = await db.product.update({ where: { id: productId }, data: { status: paused ? "PAUSED" : "ACTIVE", pausedByAdmin: paused } });
-  await audit(admin.id, paused ? "Pausó publicación" : "Reactivó publicación", product.title);
+  const product = await db.product.update({ where: { id: productId }, data: { pausedByAdmin: paused } });
+  await audit(admin.id, paused ? "Pausó publicación" : "Quitó la pausa de publicación", product.title);
 }
 
 export async function saveCategory(actor: { id: string }, input: unknown) {

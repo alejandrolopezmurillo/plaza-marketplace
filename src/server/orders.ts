@@ -14,7 +14,7 @@ export async function checkout(actor: { id: string }, address: unknown, method: 
 
     const total = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
     for (const { product, quantity } of items) {
-      const unavailable = product.status !== "ACTIVE" || product.seller.suspended || product.sellerId === user.id;
+      const unavailable = product.status !== "ACTIVE" || product.pausedByAdmin || product.seller.suspended || product.sellerId === user.id;
       if (unavailable) throw new AppError(`"${product.title}" ya no está disponible. Quítalo del carrito.`);
       // Descuento condicional: nunca deja las existencias en negativo.
       const { count } = await tx.product.updateMany({ where: { id: product.id, stock: { gte: quantity } }, data: { stock: { decrement: quantity } } });

@@ -2,12 +2,13 @@ import Link from "next/link";
 import { logoutAction } from "@/server/actions";
 import { getActor } from "@/server/auth";
 import { db } from "@/server/db";
+import { visibleWhere } from "@/server/products";
 
 export async function Header() {
   const actor = await getActor();
   const [categories, count] = await Promise.all([
     db.category.findMany({ orderBy: { name: "asc" } }),
-    actor && actor.role !== "ADMIN" ? db.cartItem.aggregate({ where: { userId: actor.id }, _sum: { quantity: true } }) : null,
+    actor && actor.role !== "ADMIN" ? db.cartItem.aggregate({ where: { userId: actor.id, product: visibleWhere }, _sum: { quantity: true } }) : null,
   ]);
   const link = "rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-white/15";
   return (

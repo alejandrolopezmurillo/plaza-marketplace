@@ -8,9 +8,10 @@ import { setCartItem } from "@/server/cart";
 import { checkout } from "@/server/orders";
 import { address, makeCategory, makeProduct, makeUser, uid } from "./helpers";
 
-const png = (size = 20) => {
+const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWOIsr8QZX+BAUIBACWyBaXL1KtiAAAAAElFTkSuQmCC", "base64");
+const png = (size = PIXEL.length) => {
   const bytes = new Uint8Array(size);
-  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  bytes.set(PIXEL);
   return new File([bytes], "a.png", { type: "image/png" });
 };
 const input = async () => ({ title: "Silla de roble", description: "Una silla muy cómoda y firme", price: "50000", stock: "3", condition: "NEW", categoryId: (await makeCategory()).id });

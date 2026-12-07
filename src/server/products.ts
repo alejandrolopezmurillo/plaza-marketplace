@@ -29,7 +29,7 @@ export function parseSearchParams(raw: Raw): SearchQuery {
   };
 }
 
-export const visibleWhere = { status: "ACTIVE", seller: { suspended: false } } satisfies Prisma.ProductWhereInput;
+export const visibleWhere = { status: "ACTIVE", pausedByAdmin: false, seller: { suspended: false } } satisfies Prisma.ProductWhereInput;
 export const cardInclude = { images: { orderBy: { position: "asc" }, take: 1 } } satisfies Prisma.ProductInclude;
 
 export async function searchProducts(query: SearchQuery) {
