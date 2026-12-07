@@ -4,6 +4,7 @@ node_modules
 *.db
 *.db-journal
 uploads/
+e2e.db
 src/generated
 test-results
 playwright-report

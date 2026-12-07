@@ -5,7 +5,7 @@ import { AppError } from "./errors";
 
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const MAX_IMAGES = 5;
-export const uploadDir = () => path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? "uploads");
+export const uploadDir = () => path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.UPLOAD_DIR ?? "uploads");
 
 /** El tipo sale del contenido, no del nombre ni del Content-Type que mande el cliente. */
 function detect(bytes: Buffer): "jpg" | "png" | "webp" | null {
@@ -27,6 +27,6 @@ export async function saveImage(file: File): Promise<string> {
   const { bytes, ext } = await checkImage(file);
   const name = `${randomUUID()}.${ext}`;
   await mkdir(uploadDir(), { recursive: true });
-  await writeFile(path.join(uploadDir(), name), bytes);
+  await writeFile(path.join(/*turbopackIgnore: true*/ uploadDir(), name), bytes);
   return `/fotos/${name}`;
 }

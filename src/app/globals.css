@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  --color-paper: oklch(0.975 0.008 90);
+  --color-ink: oklch(0.22 0.04 285);
+  --color-muted: oklch(0.5 0.03 285);
+  --color-brand: oklch(0.49 0.22 285);
+  --color-brand-dark: oklch(0.38 0.19 285);
+  --color-accent: oklch(0.86 0.17 90);
+  --color-deal: oklch(0.52 0.14 155);
+}
+
+@layer base {
+  body { @apply bg-paper text-ink antialiased; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 font-bold text-white transition hover:bg-brand-dark active:scale-[0.97] disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex items-center justify-center rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-semibold transition hover:border-brand hover:text-brand active:scale-[0.97]; }
+  .field { @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .card { @apply rounded-3xl border border-ink/8 bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]; }
+  .grid-products { @apply grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4; }
+  .badge { @apply inline-block rounded-full bg-ink/6 px-2.5 py-0.5 text-xs font-bold; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
