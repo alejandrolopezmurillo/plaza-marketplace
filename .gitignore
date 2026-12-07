@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+*.db
+*.db-journal
+uploads/
+src/generated
+test-results
+playwright-report
+.superpowers
+next-env.d.ts
+*.tsbuildinfo

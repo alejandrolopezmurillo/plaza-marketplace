@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  BUYER
+  SELLER
+  ADMIN
+}
+
+enum ProductStatus {
+  ACTIVE
+  PAUSED
+}
+
+enum Condition {
+  NEW
+  USED
+}
+
+enum LineStatus {
+  PAID
+  SHIPPED
+  DELIVERED
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  name         String
+  passwordHash String
+  role         Role        @default(BUYER)
+  suspended    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  products     Product[]
+  cart         CartItem[]
+  orders       Order[]
+  sales        OrderLine[]
+  audit        AuditLog[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+  icon     String    @default("📦")
+  products Product[]
+}
+
+model Product {
+  id             String         @id @default(cuid())
+  title          String
+  searchText     String
+  description    String
+  price          Int
+  compareAtPrice Int?
+  stock          Int
+  condition      Condition      @default(NEW)
+  status         ProductStatus  @default(ACTIVE)
+  pausedByAdmin  Boolean        @default(false)
+  featured       Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  sellerId       String
+  seller         User           @relation(fields: [sellerId], references: [id])
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id])
+  images         ProductImage[]
+  cartItems      CartItem[]
+  lines          OrderLine[]
+
+  @@index([categoryId, status])
+  @@index([sellerId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  position  Int
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model CartItem {
+  userId    String
+  productId String
+  quantity  Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+model Address {
+  id       String @id @default(cuid())
+  fullName String
+  line     String
+  city     String
+  phone    String
+  order    Order?
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  buyerId   String
+  buyer     User        @relation(fields: [buyerId], references: [id])
+  addressId String      @unique
+  address   Address     @relation(fields: [addressId], references: [id])
+  method    String
+  total     Int
+  createdAt DateTime    @default(now())
+  lines     OrderLine[]
+}
+
+model OrderLine {
+  id        String     @id @default(cuid())
+  orderId   String
+  order     Order      @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product    @relation(fields: [productId], references: [id])
+  sellerId  String
+  seller    User       @relation(fields: [sellerId], references: [id])
+  title     String
+  price     Int
+  quantity  Int
+  status    LineStatus @default(PAID)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
