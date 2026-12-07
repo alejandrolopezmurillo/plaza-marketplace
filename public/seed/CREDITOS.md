@@ -26,7 +26,7 @@ El nombre del autor sale del nombre del archivo que entrega Unsplash.
 | hogar-8.jpg | Andrea Niosi | https://unsplash.com/photos/LbJ_jSAepKM |
 | hogar-9.jpg | Spacejoy | https://unsplash.com/photos/g3KbcDWrBUM |
 | moda-0.jpg | Paul Gaudriault | https://unsplash.com/photos/a-QH9MAAVNI |
-| moda-1.jpg | Adrian Ordonez | https://unsplash.com/photos/P0W27GRvyww |
+| moda-1.jpg | Kyle Loftus | https://unsplash.com/photos/6TIoPIpMvLc |
 | moda-2.jpg | Irene Kredenets | https://unsplash.com/photos/tcVH_BwHtrc |
 | moda-3.jpg | Charlesdeluvio | https://unsplash.com/photos/1-nx1QR5dTE |
 | moda-4.jpg | Haryo Setyadi | https://unsplash.com/photos/acn5ERAeSb4 |
@@ -35,13 +35,13 @@ El nombre del autor sale del nombre del archivo que entrega Unsplash.
 | moda-7.jpg | Clay Banks | https://unsplash.com/photos/BSL837tTPAw |
 | moda-8.jpg | Sun Lingyan | https://unsplash.com/photos/_H0fjILH5Vw |
 | moda-9.jpg | Susan Wilkinson | https://unsplash.com/photos/9dDJk8lvUwg |
-| deportes-0.jpg | Murillo De Paula | https://unsplash.com/photos/o2FCfhNSjPo |
+| deportes-0.jpg | Chris Barbalis | https://unsplash.com/photos/Lpqg7ypu2B4 |
 | deportes-1.jpg | Connor Coyne | https://unsplash.com/photos/OgqWLzWRSaI |
 | deportes-2.jpg | Hoi Pham | https://unsplash.com/photos/eLZwsPO8cCQ |
 | deportes-3.jpg | Vd Photography | https://unsplash.com/photos/H-qxKCedhcc |
 | deportes-4.jpg | Shawn Henry | https://unsplash.com/photos/eK_aInAXydw |
 | deportes-5.jpg | Bogdan Yukhymchuk | https://unsplash.com/photos/XmvuWRDimrg |
 | deportes-6.jpg | Scott Goodwill | https://unsplash.com/photos/y8Ngwq34_Ak |
-| deportes-7.jpg | Markus Spiske | https://unsplash.com/photos/BfphcCvhl6E |
+| deportes-7.jpg | Lesli Whitecotton | https://unsplash.com/photos/IBAv9uZmANg |
 | deportes-8.jpg | Bady Abbas | https://unsplash.com/photos/wCopCzgH5xc |
 | deportes-9.jpg | Tuaans | https://unsplash.com/photos/YmaOkRjoBVc |
