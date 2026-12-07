@@ -14,7 +14,7 @@ export default async function Checkout() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="mb-4 text-2xl font-black">Finalizar compra</h1>
-      <ActionForm action={checkoutAction} className="card space-y-4">
+      <ActionForm action={checkoutAction} className="card flex flex-col gap-4">
         <label className="block"><span className="label">Nombre completo</span><input name="fullName" autoComplete="name" defaultValue={actor.name} required className="field" /></label>
         <label className="block"><span className="label">Dirección</span><input name="line" autoComplete="street-address" required className="field" /></label>
         <div className="grid gap-4 sm:grid-cols-2">

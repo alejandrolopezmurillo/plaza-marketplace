@@ -7,7 +7,7 @@ export function AuthForm({ mode, callbackUrl }: { mode: "login" | "register"; ca
   return (
     <div className="card mx-auto max-w-md">
       <h1 className="mb-5 text-2xl font-black">{register ? "Crea tu cuenta" : "Ingresa a tu cuenta"}</h1>
-      <ActionForm action={register ? registerAction : loginAction} className="space-y-4">
+      <ActionForm action={register ? registerAction : loginAction} className="flex flex-col gap-4">
         {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
         {register && <label className="block"><span className="label">Nombre</span><input name="name" autoComplete="name" required minLength={2} maxLength={60} className="field" /></label>}
         <label className="block"><span className="label">Correo</span><input name="email" type="email" autoComplete="email" required className="field" /></label>

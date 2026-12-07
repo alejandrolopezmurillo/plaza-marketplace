@@ -21,7 +21,7 @@ export async function Header() {
         <nav aria-label="Cuenta" className="ml-auto flex flex-wrap items-center gap-1">
           {actor ? (
             <>
-              <Link href="/cuenta" className={link}>{actor.name.split(" ")[0]}</Link>
+              <Link href="/cuenta" className={link}>{actor.role === "ADMIN" ? "Mi cuenta" : actor.name.split(" ")[0]}</Link>
               {actor.role === "ADMIN" ? (
                 <Link href="/admin" className={link}>Administración</Link>
               ) : (

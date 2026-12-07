@@ -7,7 +7,7 @@ type Product = { id: string; title: string; description: string; price: number; 
 export async function ProductForm({ product }: { product?: Product }) {
   const categories = await db.category.findMany({ orderBy: { name: "asc" } });
   return (
-    <ActionForm action={productAction} className="card space-y-4">
+    <ActionForm action={productAction} className="card flex flex-col gap-4">
       {product && <input type="hidden" name="id" value={product.id} />}
       <label className="block"><span className="label">Título</span><input name="title" required minLength={4} maxLength={90} defaultValue={product?.title} className="field" /></label>
       <label className="block"><span className="label">Descripción</span><textarea name="description" required minLength={10} maxLength={2000} rows={4} defaultValue={product?.description} className="field" /></label>
