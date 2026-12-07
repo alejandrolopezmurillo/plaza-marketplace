@@ -47,3 +47,7 @@ npm run e2e
 ## Empezar de cero
 
 Borra `dev.db` y ejecuta `npm run setup`.
+
+## Fotos
+
+Las de los productos de ejemplo son de Unsplash; autores y enlaces en [public/seed/CREDITOS.md](public/seed/CREDITOS.md).

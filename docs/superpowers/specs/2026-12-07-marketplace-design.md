@@ -78,7 +78,7 @@ Usuario, categoría, producto, imagen, ítem de carrito, pedido, línea de pedid
 
 ## Datos de ejemplo
 
-Unos 40 productos de tecnología, hogar, moda y deportes, con ilustraciones generadas localmente (sin imágenes de terceros), y una cuenta por rol con credenciales de prueba documentadas en el README.
+Unos 40 productos de tecnología, hogar, moda y deportes, con fotos de Unsplash guardadas en el proyecto (cambio pedido el 2026-12-07; antes eran ilustraciones), y una cuenta por rol con credenciales de prueba documentadas en el README.
 
 ## Pruebas
 
